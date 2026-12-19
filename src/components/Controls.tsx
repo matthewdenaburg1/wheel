@@ -32,7 +32,7 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
   );
   const [isModeMenuOpen, setIsModeMenuOpen] = useState(false);
   const [isMobileModeOpen, setIsMobileModeOpen] = useState(false);
-  const nextId = useRef(0);
+  const nextIdRef = useRef(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -63,7 +63,7 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
 
   const handleAddName = (name: string) => {
     const newPerson: Person = {
-      id: nextId.current++,
+      id: nextIdRef.current++,
       name,
       enabled: true
     };
@@ -111,7 +111,7 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
     }
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
 
     if (isImportMode) {
@@ -121,9 +121,9 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
         .filter(n => n.length > 0);
 
       if (names.length > 0) {
-        nextId.current = 0;
+        nextIdRef.current = 0;
         const newPeople = names.map(name => ({
-          id: nextId.current++,
+          id: nextIdRef.current++,
           name,
           enabled: true
         }));

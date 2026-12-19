@@ -18,7 +18,7 @@ const App: React.FC = () => {
   const [resetWheelTrigger, setResetWheelTrigger] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const [roundComplete, setRoundComplete] = useState(false);
-  const nextId = useRef(0);
+  const nextIdRef = useRef(0);
   const [mode, setMode] = useAppModeState();
 
   useEffect(() => {
@@ -27,26 +27,26 @@ const App: React.FC = () => {
         prev.map(p => ({ ...p, enabled: true, order: undefined }))
       );
     }
-  }, [mode]);
+  }, [mode, setPeople]);
 
   useEffect(() => {
     const namesFromUrl = loadNamesFromUrl().sort(() => Math.random() - 0.5);
     const people =
       namesFromUrl.length > 0
         ? namesFromUrl.map(name => ({
-            id: nextId.current++,
+            id: nextIdRef.current++,
             name,
             enabled: true
           }))
         : Array.from({ length: 6 }, (_, i) => ({
-            id: nextId.current++,
+            id: nextIdRef.current++,
             name: `Person ${i + 1}`,
             enabled: true
           }));
 
     people.sort(() => Math.random() - 0.5);
     setPeople(people);
-  }, []);
+  }, [setPeople]);
 
   const handleSpin = () => {
     if (people.filter(p => p.enabled).length > 0 && !isSpinning) {
