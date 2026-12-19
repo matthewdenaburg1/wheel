@@ -15,8 +15,10 @@ export default defineConfig({
     emptyOutDir: true
   },
 
-  css: {
-    devSourcemap: false
+  dev: {
+    sourcemap: {
+      css: false
+    }
   },
 
   server: {
