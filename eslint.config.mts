@@ -10,8 +10,8 @@ import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
   globalIgnores([
-    // Ignore SCSS so ESLint doesn't choke on it
-    "**/*.scss",
+    "**/*.scss", // Ignore SCSS so ESLint doesn't choke on it
+    "public", // Ignore builds
     "package-lock.json"
   ]),
 
@@ -23,7 +23,17 @@ export default defineConfig([
       tseslint.configs.recommended,
       eslintReact.configs["recommended-typescript"]
     ],
-    languageOptions: { globals: globals.browser }
+    languageOptions: {
+      globals: globals.browser,
+      parserOptions: {
+        projectService: {
+          allowDefaultProject: ["*.config.mjs"]
+        }
+      }
+    },
+    rules: {
+      "@typescript-eslint/no-deprecated": "error"
+    }
   },
   {
     files: ["**/*.json"],
