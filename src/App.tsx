@@ -87,7 +87,7 @@ const App: React.FC = () => {
 
   return (
     <AppModeContext value={{ mode, setMode }}>
-      <div className={`${styles.app} ${theme}`}>
+      <div className={`${styles.app}`}>
         <div className={styles.header}>
           <h1>Wheel of Names</h1>
         </div>

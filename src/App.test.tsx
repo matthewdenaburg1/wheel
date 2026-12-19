@@ -150,21 +150,4 @@ describe("App Component", () => {
 
     expect(screen.queryByText("Next up is...")).not.toBeInTheDocument();
   });
-
-  it("toggles theme between dark and light mode", () => {
-    vi.spyOn(urlUtils, "loadNamesFromUrl").mockReturnValue([]);
-
-    const { container } = render(<App />);
-
-    const appRoot = container.firstChild as HTMLElement;
-    expect(appRoot.className).toContain("dark-mode");
-
-    // Click toggle theme button
-    fireEvent.click(screen.getByTitle("Toggle theme"));
-    expect(appRoot.className).toContain("light-mode");
-
-    // Toggle back
-    fireEvent.click(screen.getByTitle("Toggle theme"));
-    expect(appRoot.className).toContain("dark-mode");
-  });
 });
