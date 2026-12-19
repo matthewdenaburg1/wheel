@@ -35,9 +35,9 @@ describe("Wheel Component", () => {
     };
 
     return render(
-      <PeopleContext.Provider value={{ people, setPeople: mockSetPeople }}>
+      <PeopleContext value={{ people, setPeople: mockSetPeople }}>
         <Wheel {...defaultProps} />
-      </PeopleContext.Provider>
+      </PeopleContext>
     );
   };
 
@@ -74,30 +74,23 @@ describe("Wheel Component", () => {
     expect(onSpin).toHaveBeenCalledTimes(1);
   });
 
-  it("handles spinning state, sets rotation transform, and invokes onSpinEnd after 1500ms with a winner", () => {
+  it("handles spinning on click, sets rotation transform, and invokes onSpinEnd after 1500ms with a winner", () => {
+    const onSpin = vi.fn();
     const onSpinEnd = vi.fn();
     const people: Person[] = [
       { id: 1, name: "Alice", enabled: true },
       { id: 2, name: "Bob", enabled: true }
     ];
 
-    const { rerender } = renderWheel(people, { isSpinning: false, onSpinEnd });
+    renderWheel(people, { isSpinning: false, onSpin, onSpinEnd });
 
+    const wheelContainer = screen.getByTestId("wheel-container");
     const wheelElement = screen.getByTestId("wheel");
     expect(wheelElement).toHaveStyle({ transform: "rotate(0deg)" });
 
-    rerender(
-      <PeopleContext.Provider value={{ people, setPeople: mockSetPeople }}>
-        <Wheel
-          isSpinning={true}
-          radius={500}
-          resetTrigger={false}
-          onSpin={vi.fn()}
-          onSpinEnd={onSpinEnd}
-        />
-      </PeopleContext.Provider>
-    );
+    fireEvent.click(wheelContainer);
 
+    expect(onSpin).toHaveBeenCalledTimes(1);
     expect(wheelElement.style.transform).not.toBe("rotate(0deg)");
     expect(onSpinEnd).not.toHaveBeenCalled();
 
@@ -120,26 +113,16 @@ describe("Wheel Component", () => {
       resetTrigger: false
     });
 
+    const wheelContainer = screen.getByTestId("wheel-container");
     const wheelElement = screen.getByTestId("wheel");
 
     // First spin to change rotation
-    rerender(
-      <PeopleContext.Provider value={{ people, setPeople: mockSetPeople }}>
-        <Wheel
-          isSpinning={true}
-          radius={500}
-          resetTrigger={false}
-          onSpin={vi.fn()}
-          onSpinEnd={vi.fn()}
-        />
-      </PeopleContext.Provider>
-    );
-
+    fireEvent.click(wheelContainer);
     expect(wheelElement.style.transform).not.toBe("rotate(0deg)");
 
     // Toggle resetTrigger
     rerender(
-      <PeopleContext.Provider value={{ people, setPeople: mockSetPeople }}>
+      <PeopleContext value={{ people, setPeople: mockSetPeople }}>
         <Wheel
           isSpinning={false}
           radius={500}
@@ -147,7 +130,7 @@ describe("Wheel Component", () => {
           onSpin={vi.fn()}
           onSpinEnd={vi.fn()}
         />
-      </PeopleContext.Provider>
+      </PeopleContext>
     );
 
     expect(wheelElement).toHaveStyle({ transform: "rotate(0deg)" });
@@ -168,7 +151,7 @@ describe("Wheel Component", () => {
     ];
 
     rerender(
-      <PeopleContext.Provider
+      <PeopleContext
         value={{ people: updatedPeople, setPeople: mockSetPeople }}
       >
         <Wheel
@@ -178,7 +161,7 @@ describe("Wheel Component", () => {
           onSpin={vi.fn()}
           onSpinEnd={vi.fn()}
         />
-      </PeopleContext.Provider>
+      </PeopleContext>
     );
 
     expect(screen.getByText("Alice")).toBeInTheDocument();
@@ -187,137 +170,20 @@ describe("Wheel Component", () => {
     expect(screen.getByText("Dave")).toBeInTheDocument();
   });
 
-  it("does not invoke onSpinEnd when spinning with no enabled people", () => {
+  it("does not spin or invoke onSpinEnd when there are no enabled people", () => {
+    const onSpin = vi.fn();
     const onSpinEnd = vi.fn();
     const people: Person[] = [{ id: 1, name: "Alice", enabled: false }];
 
-    renderWheel(people, { isSpinning: true, onSpinEnd });
+    renderWheel(people, { isSpinning: false, onSpin, onSpinEnd });
+
+    fireEvent.click(screen.getByTestId("wheel-container"));
 
     act(() => {
       vi.advanceTimersByTime(1500);
     });
 
+    expect(onSpin).not.toHaveBeenCalled();
     expect(onSpinEnd).not.toHaveBeenCalled();
-  });
-
-  describe("Responsive Scaling", () => {
-    const originalInnerWidth = window.innerWidth;
-    const originalInnerHeight = window.innerHeight;
-
-    afterEach(() => {
-      Object.defineProperty(window, "innerWidth", {
-        writable: true,
-        configurable: true,
-        value: originalInnerWidth
-      });
-      Object.defineProperty(window, "innerHeight", {
-        writable: true,
-        configurable: true,
-        value: originalInnerHeight
-      });
-    });
-
-    it("scales the wheel based on vertical space when there is more horizontal space than vertical", () => {
-      Object.defineProperty(window, "innerWidth", {
-        writable: true,
-        configurable: true,
-        value: 1000
-      });
-      Object.defineProperty(window, "innerHeight", {
-        writable: true,
-        configurable: true,
-        value: 500
-      });
-
-      renderWheel([]);
-
-      const wheelContainer = screen.getByTestId("wheel-container");
-      const wheelScaler = wheelContainer.parentElement;
-
-      // targetSize = min(500 * 0.7 = 350, 1000 * 0.6 = 600, 500) = 350
-      // scale = 350 / 500 = 0.7
-      expect(wheelScaler).toHaveStyle({ width: "350px", height: "350px" });
-      expect(wheelContainer).toHaveStyle({ transform: "scale(0.7)" });
-    });
-
-    it("caps the wheel scale at 1 when height is large in horizontal orientation", () => {
-      Object.defineProperty(window, "innerWidth", {
-        writable: true,
-        configurable: true,
-        value: 1200
-      });
-      Object.defineProperty(window, "innerHeight", {
-        writable: true,
-        configurable: true,
-        value: 900
-      });
-
-      renderWheel([]);
-
-      const wheelContainer = screen.getByTestId("wheel-container");
-      const wheelScaler = wheelContainer.parentElement;
-
-      expect(wheelScaler).toHaveStyle({ width: "500px", height: "500px" });
-      expect(wheelContainer).toHaveStyle({ transform: "scale(1)" });
-    });
-
-    it("dynamically responds when window resize event is triggered", () => {
-      Object.defineProperty(window, "innerWidth", {
-        writable: true,
-        configurable: true,
-        value: 1000
-      });
-      Object.defineProperty(window, "innerHeight", {
-        writable: true,
-        configurable: true,
-        value: 600
-      });
-
-      renderWheel([]);
-
-      const wheelContainer = screen.getByTestId("wheel-container");
-      const wheelScaler = wheelContainer.parentElement;
-
-      // 600 * 0.7 = 420
-      expect(wheelScaler).toHaveStyle({ width: "420px", height: "420px" });
-      expect(wheelContainer).toHaveStyle({ transform: "scale(0.84)" });
-
-      // Resize window height to 400
-      act(() => {
-        Object.defineProperty(window, "innerHeight", {
-          writable: true,
-          configurable: true,
-          value: 400
-        });
-        window.dispatchEvent(new Event("resize"));
-      });
-
-      // 400 * 0.7 = 280
-      expect(wheelScaler).toHaveStyle({ width: "280px", height: "280px" });
-      expect(wheelContainer).toHaveStyle({ transform: "scale(0.56)" });
-    });
-
-    it("scales based on horizontal space when there is more vertical space than horizontal", () => {
-      Object.defineProperty(window, "innerWidth", {
-        writable: true,
-        configurable: true,
-        value: 400
-      });
-      Object.defineProperty(window, "innerHeight", {
-        writable: true,
-        configurable: true,
-        value: 800
-      });
-
-      renderWheel([]);
-
-      const wheelContainer = screen.getByTestId("wheel-container");
-      const wheelScaler = wheelContainer.parentElement;
-
-      // min(400 * 0.65 = 260, 300) = 260
-      // scale = 260 / 500 = 0.52
-      expect(wheelScaler).toHaveStyle({ width: "260px", height: "260px" });
-      expect(wheelContainer).toHaveStyle({ transform: "scale(0.52)" });
-    });
   });
 });

@@ -1,4 +1,5 @@
 /// <reference types="vitest" />
+import process from "node:process";
 import { defineConfig } from "vitest/config";
 
 const env = process.env.NODE_ENV || "main";

@@ -25,11 +25,11 @@ describe("Controls Component", () => {
     setMode = vi.fn()
   ) => {
     return render(
-      <AppModeContext.Provider value={{ mode, setMode }}>
-        <PeopleContext.Provider value={{ people, setPeople }}>
+      <AppModeContext value={{ mode, setMode }}>
+        <PeopleContext value={{ people, setPeople }}>
           <Controls onToggleTheme={onToggleTheme} />
-        </PeopleContext.Provider>
-      </AppModeContext.Provider>
+        </PeopleContext>
+      </AppModeContext>
     );
   };
 

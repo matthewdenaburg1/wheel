@@ -32,7 +32,7 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
   );
   const [isModeMenuOpen, setIsModeMenuOpen] = useState(false);
   const [isMobileModeOpen, setIsMobileModeOpen] = useState(false);
-  const nextId = useRef(0);
+  const nextIdRef = useRef(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -57,13 +57,9 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
     };
   }, []);
 
-  useEffect(() => {
-    if (activeMenu !== "gear") setIsMobileModeOpen(false);
-  }, [activeMenu]);
-
   const handleAddName = (name: string) => {
     const newPerson: Person = {
-      id: nextId.current++,
+      id: nextIdRef.current++,
       name,
       enabled: true
     };
@@ -79,6 +75,7 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
   const handleToggleThemeClick = () => {
     onToggleTheme();
     setActiveMenu(null);
+    setIsMobileModeOpen(false);
   };
 
   const handleToggleImport = () => {
@@ -111,7 +108,7 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
     }
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
 
     if (isImportMode) {
@@ -121,9 +118,9 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
         .filter(n => n.length > 0);
 
       if (names.length > 0) {
-        nextId.current = 0;
+        nextIdRef.current = 0;
         const newPeople = names.map(name => ({
-          id: nextId.current++,
+          id: nextIdRef.current++,
           name,
           enabled: true
         }));
@@ -199,9 +196,10 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
       <div className={styles.mobileMenuContainer} ref={menuRef}>
         <div className={styles.mobileIconButtonWrapper}>
           <button
-            onClick={() =>
-              setActiveMenu(activeMenu === "hamburger" ? null : "hamburger")
-            }
+            onClick={() => {
+              setActiveMenu(activeMenu === "hamburger" ? null : "hamburger");
+              setIsMobileModeOpen(false);
+            }}
             className={styles.iconButton}
             title="Menu"
             aria-label="Menu"
@@ -230,7 +228,11 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
 
         <div className={styles.mobileIconButtonWrapper}>
           <button
-            onClick={() => setActiveMenu(activeMenu === "gear" ? null : "gear")}
+            onClick={() => {
+              const nextMenu = activeMenu === "gear" ? null : "gear";
+              setActiveMenu(nextMenu);
+              if (nextMenu !== "gear") setIsMobileModeOpen(false);
+            }}
             className={styles.iconButton}
             title="Settings"
             aria-label="Settings"

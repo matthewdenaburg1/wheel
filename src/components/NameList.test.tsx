@@ -11,11 +11,11 @@ describe("NameList Component", () => {
     mode: AppMode = "normal"
   ) => {
     return render(
-      <AppModeContext.Provider value={{ mode, setMode: vi.fn() }}>
-        <PeopleContext.Provider value={{ people, setPeople }}>
+      <AppModeContext value={{ mode, setMode: vi.fn() }}>
+        <PeopleContext value={{ people, setPeople }}>
           <NameList />
-        </PeopleContext.Provider>
-      </AppModeContext.Provider>
+        </PeopleContext>
+      </AppModeContext>
     );
   };
 
