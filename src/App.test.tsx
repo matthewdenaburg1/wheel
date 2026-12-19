@@ -100,12 +100,13 @@ describe("App Component", () => {
     fireEvent.click(container.querySelector(`div[class*='winnerOverlay']`)!);
 
     expect(screen.getByText("#1")).toBeInTheDocument();
-    expect(screen.getByText("Round Complete!")).toBeInTheDocument();
-    expect(screen.getByText("Everyone has been called.")).toBeInTheDocument();
+    expect(screen.getByText("Everyone has been selected!")).toBeInTheDocument();
     expect(screen.getByLabelText("Locked")).toBeInTheDocument();
 
     fireEvent.click(container.querySelector(`div[class*='winnerOverlay']`)!);
-    expect(screen.queryByText("Round Complete!")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Everyone has been selected!")
+    ).not.toBeInTheDocument();
     expect(screen.getByText("#1")).toBeInTheDocument();
   });
 

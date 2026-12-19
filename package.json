@@ -8,9 +8,9 @@
     "preview": "vite build && vite preview",
     "build": "NODE_ENV=main vite build",
     "build:staging": "NODE_ENV=staging vite build",
-    "test": "vitest run",
-    "format": "NODE_OPTIONS='--experimental-strip-types' prettier --check .",
-    "format:fix": "NODE_OPTIONS='--experimental-strip-types' prettier --write .",
+    "test": "vitest run --reporter=minimal --silent=passed-only",
+    "format": "NODE_OPTIONS='--experimental-strip-types' prettier --check --log-level warn .",
+    "format:fix": "NODE_OPTIONS='--experimental-strip-types' prettier --write --log-level warn .",
     "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "lint:fix": "eslint --flag unstable_native_nodejs_ts_config . --fix"
   },
