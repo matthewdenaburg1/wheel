@@ -35,9 +35,9 @@ describe("Wheel Component", () => {
     };
 
     return render(
-      <PeopleContext.Provider value={{ people, setPeople: mockSetPeople }}>
+      <PeopleContext value={{ people, setPeople: mockSetPeople }}>
         <Wheel {...defaultProps} />
-      </PeopleContext.Provider>
+      </PeopleContext>
     );
   };
 
@@ -87,7 +87,7 @@ describe("Wheel Component", () => {
     expect(wheelElement).toHaveStyle({ transform: "rotate(0deg)" });
 
     rerender(
-      <PeopleContext.Provider value={{ people, setPeople: mockSetPeople }}>
+      <PeopleContext value={{ people, setPeople: mockSetPeople }}>
         <Wheel
           isSpinning={true}
           radius={500}
@@ -95,7 +95,7 @@ describe("Wheel Component", () => {
           onSpin={vi.fn()}
           onSpinEnd={onSpinEnd}
         />
-      </PeopleContext.Provider>
+      </PeopleContext>
     );
 
     expect(wheelElement.style.transform).not.toBe("rotate(0deg)");
@@ -124,7 +124,7 @@ describe("Wheel Component", () => {
 
     // First spin to change rotation
     rerender(
-      <PeopleContext.Provider value={{ people, setPeople: mockSetPeople }}>
+      <PeopleContext value={{ people, setPeople: mockSetPeople }}>
         <Wheel
           isSpinning={true}
           radius={500}
@@ -132,14 +132,14 @@ describe("Wheel Component", () => {
           onSpin={vi.fn()}
           onSpinEnd={vi.fn()}
         />
-      </PeopleContext.Provider>
+      </PeopleContext>
     );
 
     expect(wheelElement.style.transform).not.toBe("rotate(0deg)");
 
     // Toggle resetTrigger
     rerender(
-      <PeopleContext.Provider value={{ people, setPeople: mockSetPeople }}>
+      <PeopleContext value={{ people, setPeople: mockSetPeople }}>
         <Wheel
           isSpinning={false}
           radius={500}
@@ -147,7 +147,7 @@ describe("Wheel Component", () => {
           onSpin={vi.fn()}
           onSpinEnd={vi.fn()}
         />
-      </PeopleContext.Provider>
+      </PeopleContext>
     );
 
     expect(wheelElement).toHaveStyle({ transform: "rotate(0deg)" });
@@ -168,7 +168,7 @@ describe("Wheel Component", () => {
     ];
 
     rerender(
-      <PeopleContext.Provider
+      <PeopleContext
         value={{ people: updatedPeople, setPeople: mockSetPeople }}
       >
         <Wheel
@@ -178,7 +178,7 @@ describe("Wheel Component", () => {
           onSpin={vi.fn()}
           onSpinEnd={vi.fn()}
         />
-      </PeopleContext.Provider>
+      </PeopleContext>
     );
 
     expect(screen.getByText("Alice")).toBeInTheDocument();

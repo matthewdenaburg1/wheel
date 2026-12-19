@@ -86,12 +86,12 @@ const App: React.FC = () => {
   };
 
   return (
-    <AppModeContext.Provider value={{ mode, setMode }}>
+    <AppModeContext value={{ mode, setMode }}>
       <div className={`${styles.app} ${theme}`}>
         <div className={styles.header}>
           <h1>Wheel of Names</h1>
         </div>
-        <PeopleContext.Provider value={{ people, setPeople }}>
+        <PeopleContext value={{ people, setPeople }}>
           <div className={styles.content}>
             <Controls onToggleTheme={toggleTheme} />
             <Wheel
@@ -120,9 +120,9 @@ const App: React.FC = () => {
               </a>
             </div>
           </div>
-        </PeopleContext.Provider>
+        </PeopleContext>
       </div>
-    </AppModeContext.Provider>
+    </AppModeContext>
   );
 };
 
