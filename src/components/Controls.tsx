@@ -57,10 +57,6 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
     };
   }, []);
 
-  useEffect(() => {
-    if (activeMenu !== "gear") setIsMobileModeOpen(false);
-  }, [activeMenu]);
-
   const handleAddName = (name: string) => {
     const newPerson: Person = {
       id: nextIdRef.current++,
@@ -79,6 +75,7 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
   const handleToggleThemeClick = () => {
     onToggleTheme();
     setActiveMenu(null);
+    setIsMobileModeOpen(false);
   };
 
   const handleToggleImport = () => {
@@ -199,9 +196,10 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
       <div className={styles.mobileMenuContainer} ref={menuRef}>
         <div className={styles.mobileIconButtonWrapper}>
           <button
-            onClick={() =>
-              setActiveMenu(activeMenu === "hamburger" ? null : "hamburger")
-            }
+            onClick={() => {
+              setActiveMenu(activeMenu === "hamburger" ? null : "hamburger");
+              setIsMobileModeOpen(false);
+            }}
             className={styles.iconButton}
             title="Menu"
             aria-label="Menu"
@@ -230,7 +228,11 @@ const Controls: React.FC<ControlsProps> = ({ onToggleTheme }) => {
 
         <div className={styles.mobileIconButtonWrapper}>
           <button
-            onClick={() => setActiveMenu(activeMenu === "gear" ? null : "gear")}
+            onClick={() => {
+              const nextMenu = activeMenu === "gear" ? null : "gear";
+              setActiveMenu(nextMenu);
+              if (nextMenu !== "gear") setIsMobileModeOpen(false);
+            }}
             className={styles.iconButton}
             title="Settings"
             aria-label="Settings"

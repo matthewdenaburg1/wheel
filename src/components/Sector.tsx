@@ -73,55 +73,40 @@ const Sector: React.FC<SectorProps> = ({
     return { x, y };
   };
 
-  const center = pointToPathString({ x: radius / 2, y: radius / 2 });
+  const half = radius / 2;
+  const center = pointToPathString({ x: half, y: half });
   const arcStartPoint = pointAtAngle(0);
   const arcEndPoint = pointAtAngle(sectorAngle);
   const largeArcFlag = sectorAngle > 180 ? 1 : 0;
 
-  const arc = [
-    center,
-    0, // always start at 0
-    largeArcFlag,
-    1,
-    pointToPathString(arcEndPoint)
-  ].join(" ");
-
-  /**
-   * the clip path for this portion of the sector.
-   * @see https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/basic-shape/path
-   */
   const path = [
     `M ${center}`,
     `L ${pointToPathString(arcStartPoint)}`,
-    `A ${arc}`,
+    `A ${half} ${half} 0 ${largeArcFlag} 1 ${pointToPathString(arcEndPoint)}`,
     "Z"
   ].join(" ");
 
   return (
-    <div
-      className={`${styles.slice} `}
-      style={{
-        backgroundColor: color,
-        clipPath: `path("${path}")`,
-        // rotate the sector by the appropriate amount based on its index and the sector angle,
-        // so that it is positioned correctly on the wheel
-        transform: `rotate(${index * sectorAngle - sectorAngle / 2}deg)`
-      }}
+    <g
+      className={styles.slice}
+      // rotate the sector by the appropriate amount based on its index and the sector angle,
+      // so that it is positioned correctly on the wheel
+      transform={`rotate(${index * sectorAngle - sectorAngle / 2} ${half} ${half})`}
     >
+      <path d={path} fill={color} />
       {/* the name of the person, centered in the sector */}
-      <div
+      <text
         className={`${styles.name} ${isDarkColor(color) ? styles.dark : styles.light}`}
-        style={{
-          top: `calc(50% - 0.5em)`,
-
-          // counteract the rotation of the sector when it's added to the wheel by rotating back a little bit, so that the text is always horizontal
-          transform: `rotate(${sectorAngle / 2}deg)`,
-          transformOrigin: "left"
-        }}
+        x={radius - 32}
+        y={half}
+        textAnchor="end"
+        dominantBaseline="central"
+        // counteract the rotation of the sector when it's added to the wheel by rotating back a little bit, so that the text is always horizontal
+        transform={`rotate(${sectorAngle / 2} ${half} ${half})`}
       >
         {displayName}
-      </div>
-    </div>
+      </text>
+    </g>
   );
 };
 

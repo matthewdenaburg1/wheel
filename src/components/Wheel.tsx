@@ -23,116 +23,77 @@ const Wheel: React.FC<WheelProps> = ({
 }) => {
   const { people } = usePeople();
   const [rotation, setRotation] = useState(0);
-  const [scale, setScale] = useState(1);
+  const [pendingWinner, setPendingWinner] = useState<Person | null>(null);
+  const [prevResetTrigger, setPrevResetTrigger] = useState(resetTrigger);
   const enabledPeople = useMemo(() => people.filter(p => p.enabled), [people]);
 
-  const syncSectorAngle = () => {
-    const length = enabledPeople.length;
-    return length <= 1 ? 359.999 : 360 / Math.floor(length);
+  const sectorAngle =
+    enabledPeople.length <= 1 ? 359.999 : 360 / enabledPeople.length;
+
+  if (prevResetTrigger !== resetTrigger) {
+    setPrevResetTrigger(resetTrigger);
+    setRotation(0);
+    setPendingWinner(null);
+  }
+
+  const handleWheelClick = () => {
+    if (isSpinning || enabledPeople.length === 0) {
+      return;
+    }
+
+    const winnerIndex = Math.floor(Math.random() * enabledPeople.length);
+    const winner = enabledPeople[winnerIndex];
+    const winnerAngle = winnerIndex * sectorAngle + sectorAngle / 2;
+    const randomRotations = Math.floor(Math.random() * 3 + 2) * 360;
+    const finalRotation = randomRotations - winnerAngle + sectorAngle / 2;
+
+    setRotation(finalRotation);
+    setPendingWinner(winner);
+    onSpin();
   };
 
   useEffect(() => {
-    setSectorAngle(syncSectorAngle());
-  }, [enabledPeople.length]);
-
-  const [sectorAngle, setSectorAngle] = useState(syncSectorAngle());
-
-  useEffect(() => {
-    const updateScale = () => {
-      if (window.innerWidth > window.innerHeight) {
-        // More horizontal space than vertical: vertical space is the constraint
-        const targetSize = Math.min(
-          window.innerHeight * 0.7,
-          window.innerWidth * 0.6,
-          radius
-        );
-        setScale(targetSize / radius);
-      } else {
-        // More vertical space than horizontal: horizontal space is the constraint
-        if (window.innerWidth <= 768) {
-          const targetSize = Math.min(window.innerWidth * 0.65, 300);
-          setScale(targetSize / radius);
-        } else {
-          setScale(1);
-        }
-      }
-    };
-
-    updateScale();
-    window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
-  }, [radius]);
-
-  useEffect(() => {
-    if (isSpinning && enabledPeople.length > 0) {
-      const winnerIndex = Math.floor(Math.random() * enabledPeople.length);
-
-      const winner = enabledPeople[winnerIndex];
-      const winnerAngle = winnerIndex * sectorAngle + sectorAngle / 2;
-      const randomRotations = Math.floor(Math.random() * 3 + 2) * 360;
-
-      const finalRotation = randomRotations - winnerAngle + sectorAngle / 2;
-
-      setRotation(finalRotation);
-
-      const timer = setTimeout(() => {
-        onSpinEnd(winner);
-      }, SPIN_DURATION);
-
-      return () => clearTimeout(timer);
+    if (!pendingWinner) {
+      return;
     }
-  }, [isSpinning, enabledPeople, sectorAngle, onSpinEnd]);
 
-  useEffect(() => {
-    setRotation(0);
-  }, [resetTrigger]);
+    const timer = setTimeout(() => {
+      onSpinEnd(pendingWinner);
+      setPendingWinner(null);
+    }, SPIN_DURATION);
 
-  const scaledDimension = radius * scale;
+    return () => clearTimeout(timer);
+  }, [pendingWinner, onSpinEnd]);
 
   return (
     <div className={styles.wheelWrapper}>
       <div
-        className={styles.wheelScaler}
-        style={{
-          width: `${scaledDimension}px`,
-          height: `${scaledDimension}px`
-        }}
+        className={styles.wheelContainer}
+        onClick={handleWheelClick}
+        data-testid="wheel-container"
       >
-        <div
-          className={styles.wheelContainer}
-          onClick={onSpin}
-          data-testid="wheel-container"
+        <div className={styles.pointer}></div>
+        <svg
+          className={styles.wheel}
+          data-testid="wheel"
+          viewBox={`0 0 ${radius} ${radius}`}
           style={{
-            width: `${radius}px`,
-            height: `${radius}px`,
-            transform: `scale(${scale})`,
-            transformOrigin: "top left"
+            transform: `rotate(${rotation}deg)`,
+            transition: isSpinning
+              ? `transform ${SPIN_DURATION / 1000}s ease-out`
+              : "none"
           }}
         >
-          <div className={styles.pointer}></div>
-          <div
-            className={styles.wheel}
-            data-testid="wheel"
-            style={{
-              transform: `rotate(${rotation}deg)`,
-              transition: isSpinning
-                ? `transform ${SPIN_DURATION / 1000}s ease-out`
-                : "none"
-            }}
-          >
-            {enabledPeople.map((person, index) => {
-              return (
-                <Sector
-                  key={person.id}
-                  person={person}
-                  index={index}
-                  radius={radius}
-                  sectorAngle={sectorAngle}
-                />
-              );
-            })}
-          </div>
-        </div>
+          {enabledPeople.map((person, index) => (
+            <Sector
+              key={person.id}
+              person={person}
+              index={index}
+              radius={radius}
+              sectorAngle={sectorAngle}
+            />
+          ))}
+        </svg>
       </div>
       <div className={styles.caption}>Click to Spin!</div>
     </div>
